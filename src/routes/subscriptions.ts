@@ -63,5 +63,19 @@ export function subscriptionsRouter(db: Database): Router {
     res.status(201).json({ data: row });
   });
 
+  router.delete("/v1/subscriptions/:id", async (req, res) => {
+    const userId: string = res.locals.userId;
+    
+    const id = z.uuid("Invalid Subscription ID").parse(req.params.id)
+
+    const[deleted] = await db
+    .delete(subscriptions)
+    .where(and(eq(subscriptions.id, id), eq(subscriptions.userId, userId)))
+    .returning();
+    if (!deleted) throw HttpError.notFound("Subscription not found");
+
+    res.status(204).end();
+  })
+
   return router;
 }
